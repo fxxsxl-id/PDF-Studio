@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDFCraft Studio — Edit, Convert &amp; Resize PDF Rapi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Caveat:wght@600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand" id="brandHome" title="PDFCraft Studio">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15h6"/>
+            <path d="M9 11h3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PDFCraft</span>
+          <span class="brand-badge">Studio</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="Fitur Utama">
+        <button class="nav-tab active" data-tab="edit" role="tab" aria-selected="true">
+          <i data-lucide="pen-tool"></i>
+          <span>Edit PDF</span>
+        </button>
+        <button class="nav-tab" data-tab="convert" role="tab" aria-selected="false">
+          <i data-lucide="arrow-left-right"></i>
+          <span>Convert PDF</span>
+        </button>
+        <button class="nav-tab" data-tab="resize" role="tab" aria-selected="false">
+          <i data-lucide="scaling"></i>
+          <span>Resize PDF</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <div class="privacy-pill" title="Semua file diproses langsung di browser Anda tanpa diunggah ke server">
+        <i data-lucide="shield-check"></i>
+        <span>100% Lokal &amp; Privat</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="app-main">
+    <!-- ==================== TAB 1: EDIT PDF ==================== -->
+    <section id="tab-edit" class="tab-panel active">
+      <!-- Upload Empty State -->
+      <div id="editorUploadView" class="empty-upload-view">
+        <div class="hero-card">
+          <div class="hero-eyebrow">
+            <i data-lucide="sparkles"></i>
+            <span>Studio Editor Presisi &amp; Rapi</span>
+          </div>
+          <h1>Edit PDF Lebih Rapi, Cepat &amp; Presisi</h1>
+          <p class="hero-subtitle">
+            Edit teks asli langsung di tempat, tambah teks baru, tanda tangan, gambar, bentuk, whiteout otomatis, hingga kelola halaman — dilengkapi <strong>Smart Snap Guides</strong>, grid, dan kontrol koordinat presisi.
+          </p>
+
+          <div class="dropzone" id="editorDropzone">
+            <input type="file" id="editorFileInput" accept="application/pdf" hidden />
+            <div class="dropzone-icon">
+              <i data-lucide="file-up"></i>
+            </div>
+            <h3>Tarik &amp; lepaskan file PDF di sini</h3>
+            <p>atau klik tombol di bawah untuk memilih file dari perangkat Anda</p>
+            <div class="dropzone-actions">
+              <button class="btn btn-primary btn-lg" id="editorChooseBtn">
+                <i data-lucide="folder-open"></i>
+                <span>Pilih File PDF</span>
+              </button>
+              <button class="btn btn-secondary btn-lg" id="editorSampleBtn">
+                <i data-lucide="file-text"></i>
+                <span>Coba PDF Contoh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="feature-highlights">
+            <div class="fh-item">
+              <i data-lucide="type"></i>
+              <div>
+                <strong>Edit Teks Asli Rapi</strong>
+                <span>Klik teks bawaan PDF untuk mengubahnya dengan warna latar otomatis</span>
+              </div>
+            </div>
+            <div class="fh-item">
+              <i data-lucide="magnet"></i>
+              <div>
+                <strong>Smart Guides &amp; Grid</strong>
+                <span>Garis bantu otomatis agar semua elemen sejajar sempurna</span>
+              </div>
+            </div>
+            <div class="fh-item">
+              <i data-lucide="layers"></i>
+              <div>
+                <strong>Kelola Halaman Penuh</strong>
+                <span>Putar, urutkan, duplikat, tambah halaman kosong, atau hapus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Studio Editor View -->
+      <div id="editorWorkspace" class="editor-workspace hidden">
+        <!-- Editor Top Ribbon Toolbar -->
+        <div class="editor-toolbar">
+          <div class="toolbar-group">
+            <button class="tool-btn" id="edNewFileBtn" title="Buka PDF Lain">
+              <i data-lucide="folder-open"></i>
+              <span>Buka</span>
+            </button>
+            <div class="toolbar-divider"></div>
+            <button class="tool-btn" id="edUndoBtn" title="Undo (Ctrl+Z)" disabled>
+              <i data-lucide="undo-2"></i>
+            </button>
+            <button class="tool-btn" id="edRedoBtn" title="Redo (Ctrl+Y)" disabled>
+              <i data-lucide="redo-2"></i>
+            </button>
+          </div>
+
+          <!-- Core Drawing / Editing Tools -->
+          <div class="toolbar-group toolbar-tools" id="editorToolsGroup">
+            <button class="tool-btn active" data-tool="editText" title="Mode Edit Teks Seperti Word (E)">
+              <i data-lucide="text-cursor-input"></i>
+              <span>Edit Teks (Word)</span>
+            </button>
+            <button class="tool-btn" data-tool="select" title="Pilih, Geser &amp; Ubah Ukuran Elemen (V)">
+              <i data-lucide="mouse-pointer-2"></i>
+              <span>Pilih / Geser</span>
+            </button>
+            <button class="tool-btn" data-tool="text" title="Tambah Kotak Teks Baru (T)">
+              <i data-lucide="type"></i>
+              <span>Tambah Teks</span>
+            </button>
+            <button class="tool-btn" data-tool="whiteout" title="Whiteout / Tutup Area (W)">
+              <i data-lucide="eraser"></i>
+              <span>Tutup</span>
+            </button>
+            <button class="tool-btn" data-tool="highlight" title="Stabilo / Highlight (H)">
+              <i data-lucide="highlighter"></i>
+              <span>Stabilo</span>
+            </button>
+            <button class="tool-btn" data-tool="rect" title="Kotak / Persegi (R)">
+              <i data-lucide="square"></i>
+              <span>Kotak</span>
+            </button>
+            <button class="tool-btn" data-tool="ellipse" title="Lingkaran / Elips (O)">
+              <i data-lucide="circle"></i>
+              <span>Bulat</span>
+            </button>
+            <button class="tool-btn" data-tool="line" title="Garis / Panah (L)">
+              <i data-lucide="minus"></i>
+              <span>Garis</span>
+            </button>
+            <button class="tool-btn" data-tool="draw" title="Coret Bebas / Pena (P)">
+              <i data-lucide="pencil"></i>
+              <span>Pena</span>
+            </button>
+            <button class="tool-btn" id="edImageToolBtn" title="Sisipkan Gambar / Logo">
+              <i data-lucide="image-plus"></i>
+              <span>Gambar</span>
+            </button>
+            <input type="file" id="edImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+            <button class="tool-btn" id="edSignToolBtn" title="Tambah Tanda Tangan">
+              <i data-lucide="signature"></i>
+              <span>TTD</span>
+            </button>
+            <div class="dropdown-wrap">
+              <button class="tool-btn" id="edStampDropdownBtn" title="Stempel &amp; Simbol Cepat">
+                <i data-lucide="stamp"></i>
+                <span>Stempel</span>
+              </button>
+              <div class="dropdown-menu hidden" id="edStampMenu">
+                <button class="dropdown-item" data-stamp="check"><span class="stamp-preview green">✓</span> Centang (✓)</button>
+                <button class="dropdown-item" data-stamp="cross"><span class="stamp-preview red">✗</span> Silang (✗)</button>
+                <button class="dropdown-item" data-stamp="APPROVED"><span class="stamp-pill green">DISETUJUI</span> Stempel DISETUJUI</button>
+                <button class="dropdown-item" data-stamp="PAID"><span class="stamp-pill blue">LUNAS</span> Stempel LUNAS</button>
+                <button class="dropdown-item" data-stamp="CONFIDENTIAL"><span class="stamp-pill red">RAHASIA</span> Stempel RAHASIA</button>
+                <button class="dropdown-item" data-stamp="DRAFT"><span class="stamp-pill amber">DRAFT</span> Stempel DRAFT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Precision & Export Controls -->
+          <div class="toolbar-group">
+            <button class="tool-btn active" id="edSnapToggle" title="Aktifkan Smart Snap Guides (Garis Bantu Otomatis)">
+              <i data-lucide="magnet"></i>
+              <span>Snap</span>
+            </button>
+            <button class="tool-btn" id="edGridToggle" title="Tampilkan Grid Bantu">
+              <i data-lucide="grid-3x3"></i>
+              <span>Grid</span>
+            </button>
+            <div class="toolbar-divider"></div>
+            <div class="zoom-control">
+              <button class="icon-btn-sm" id="edZoomOut" title="Perkecil"><i data-lucide="minus"></i></button>
+              <span id="edZoomLabel">100%</span>
+              <button class="icon-btn-sm" id="edZoomIn" title="Perbesar"><i data-lucide="plus"></i></button>
+              <button class="icon-btn-sm" id="edZoomFit" title="Sesuaikan Lebar"><i data-lucide="maximize-2"></i></button>
+            </div>
+            <button class="btn btn-primary" id="edExportBtn">
+              <i data-lucide="download"></i>
+              <span>Simpan PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Column Studio Body -->
+        <div class="editor-body">
+          <!-- Left Sidebar: Page Thumbnails & Management -->
+          <aside class="editor-sidebar-left">
+            <div class="sidebar-header">
+              <span>Halaman (<strong id="edPageCount">0</strong>)</span>
+              <button class="icon-btn-sm" id="edAddBlankPageBtn" title="Tambah Halaman Kosong">
+                <i data-lucide="file-plus-2"></i>
+              </button>
+            </div>
+            <div class="page-thumbs-list" id="edPageThumbs"></div>
+          </aside>
+
+          <!-- Center Stage: Interactive PDF Canvas -->
+          <div class="editor-stage-wrap" id="editorStageWrap">
+            <!-- Word-Style Inline Formatting Ribbon -->
+            <div class="word-format-bar" id="wordFormatBar">
+              <div class="wf-group">
+                <select id="wfFontFamily" title="Jenis Font">
+                  <option value="Helvetica">Helvetica / Arial</option>
+                  <option value="TimesRoman">Times New Roman</option>
+                  <option value="Courier">Courier (Monospace)</option>
+                </select>
+                <div class="wf-size-stepper">
+                  <button class="wf-btn" id="wfSizeDown" title="Perkecil Font"><i data-lucide="minus"></i></button>
+                  <input type="number" id="wfFontSize" min="5" max="120" step="0.5" value="12" title="Ukuran Font (pt)" />
+                  <button class="wf-btn" id="wfSizeUp" title="Perbesar Font"><i data-lucide="plus"></i></button>
+                </div>
+              </div>
+              <div class="wf-divider"></div>
+              <div class="wf-group">
+                <button class="wf-btn" id="wfBold" title="Tebal (Bold)"><strong>B</strong></button>
+                <button class="wf-btn" id="wfItalic" title="Miring (Italic)"><em>I</em></button>
+                <input type="color" id="wfColor" value="#111827" title="Warna Teks" />
+                <button class="wf-btn" data-wf-align="left" title="Rata Kiri"><i data-lucide="align-left"></i></button>
+                <button class="wf-btn" data-wf-align="center" title="Rata Tengah"><i data-lucide="align-center"></i></button>
+                <button class="wf-btn" data-wf-align="right" title="Rata Kanan"><i data-lucide="align-right"></i></button>
+              </div>
+              <div class="wf-divider"></div>
+              <div class="wf-group wf-actions">
+                <button class="wf-pill-btn" id="wfUnlockAllBtn" title="Jadikan seluruh teks di halaman ini langsung terbuka &amp; siap ketik sekaligus">
+                  <i data-lucide="file-edit"></i>
+                  <span>Aktifkan Semua Teks</span>
+                </button>
+                <button class="wf-pill-btn active" id="wfShowBoundsBtn" title="Tampilkan garis batas halus di sekitar area teks yang bisa diedit">
+                  <i data-lucide="scan-text"></i>
+                  <span>Batas Teks</span>
+                </button>
+                <button class="wf-pill-btn hidden" id="wfResetTextBtn" title="Kembalikan baris ini ke teks PDF aslinya">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Reset Baris</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Contextual hint bar -->
+            <div class="stage-hint-bar" id="editorHintBar">
+              <i data-lucide="info"></i>
+              <span id="editorHintText">Mode Word aktif: Klik teks mana saja di halaman untuk langsung mengetik. Tekan Tab untuk pindah ke baris berikutnya.</span>
+            </div>
+
+            <div class="stage-scroll" id="editorStageScroll">
+              <div class="page-canvas-wrapper" id="pageCanvasWrapper">
+                <!-- Base PDF Rendered Canvas -->
+                <canvas id="pdfRenderCanvas"></canvas>
+                <!-- Optional Precision Grid -->
+                <div class="grid-overlay hidden" id="gridOverlay"></div>
+                <!-- Detected Original Text Blocks Layer (active in editText mode) -->
+                <div class="original-text-layer" id="originalTextLayer"></div>
+                <!-- Interactive User Elements Overlay Layer -->
+                <div class="elements-layer" id="elementsLayer"></div>
+                <!-- Freehand Drawing Preview SVG -->
+                <svg class="draw-preview-svg" id="drawPreviewSvg"></svg>
+                <!-- Smart Snap Alignment Guides -->
+                <div class="snap-guides-layer" id="snapGuidesLayer"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Precision Inspector -->
+          <aside class="editor-sidebar-right">
+            <div class="sidebar-header">
+              <span>Properti &amp; Perataan</span>
+              <span class="file-badge" id="edFileNameBadge" title="">dokumen.pdf</span>
+            </div>
+
+            <!-- When no element selected -->
+            <div class="inspector-content" id="inspectorPageInfo">
+              <div class="inspector-section">
+                <h4>Info Halaman Aktif</h4>
+                <div class="kv-grid">
+                  <div><span>Halaman</span><strong id="inspPageNum">1 / 1</strong></div>
+                  <div><span>Ukuran</span><strong id="inspPageSize">-</strong></div>
+                  <div><span>Rotasi</span><strong id="inspPageRot">0°</strong></div>
+                  <div><span>Elemen</span><strong id="inspElemCount">0</strong></div>
+                </div>
+                <div class="btn-row mt-8">
+                  <button class="btn btn-outline btn-xs" id="inspRotateLeftBtn"><i data-lucide="rotate-ccw"></i> Putar -90°</button>
+                  <button class="btn btn-outline btn-xs" id="inspRotateRightBtn"><i data-lucide="rotate-cw"></i> Putar +90°</button>
+                </div>
+              </div>
+
+              <div class="inspector-section">
+                <h4>Pengaturan Alat Cepat</h4>
+                <div class="form-group">
+                  <label>Warna Utama</label>
+                  <div class="color-swatches" id="defaultColorSwatches">
+                    <button class="swatch active" data-color="#111827" style="background:#111827" title="Hitam"></button>
+                    <button class="swatch" data-color="#2563EB" style="background:#2563EB" title="Biru"></button>
+                    <button class="swatch" data-color="#DC2626" style="background:#DC2626" title="Merah"></button>
+                    <button class="swatch" data-color="#059669" style="background:#059669" title="Hijau"></button>
+                    <button class="swatch" data-color="#D97706" style="background:#D97706" title="Oranye"></button>
+                    <input type="color" id="defaultColorPicker" value="#111827" title="Pilih warna kustom" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Ukuran Font Default (<span id="defaultFontSizeVal">14</span> pt)</label>
+                  <input type="range" id="defaultFontSize" min="8" max="48" value="14" />
+                </div>
+                <div class="form-group">
+                  <label>Ketebalan Garis / Pena (<span id="defaultStrokeVal">2</span> px)</label>
+                  <input type="range" id="defaultStrokeWidth" min="1" max="12" value="2" />
+                </div>
+              </div>
+
+              <div class="inspector-section">
+                <h4>Tips Edit Rapi</h4>
+                <ul class="tips-list">
+                  <li>Gunakan <strong>Edit Teks Asli</strong> untuk mengedit teks bawaan PDF langsung dengan latar otomatis.</li>
+                  <li>Tahan <strong>Shift</strong> saat klik panah keyboard untuk geser 10px, atau tanpa Shift untuk 1px presisi.</li>
+                  <li>Tekan <strong>Ctrl+D</strong> untuk duplikat, <strong>Delete</strong> untuk hapus, <strong>Ctrl+Z</strong> untuk Undo.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- When an element IS selected -->
+            <div class="inspector-content hidden" id="inspectorElementPanel">
+              <!-- Alignment Toolbar -->
+              <div class="inspector-section">
+                <h4>Ratakan ke Halaman</h4>
+                <div class="align-grid">
+                  <button class="align-btn" data-align="left" title="Rata Kiri Halaman"><i data-lucide="align-horizontal-justify-start"></i></button>
+                  <button class="align-btn" data-align="centerH" title="Tengah Horizontal"><i data-lucide="align-horizontal-justify-center"></i></button>
+                  <button class="align-btn" data-align="right" title="Rata Kanan Halaman"><i data-lucide="align-horizontal-justify-end"></i></button>
+                  <button class="align-btn" data-align="top" title="Rata Atas Halaman"><i data-lucide="align-vertical-justify-start"></i></button>
+                  <button class="align-btn" data-align="centerV" title="Tengah Vertikal"><i data-lucide="align-vertical-justify-center"></i></button>
+                  <button class="align-btn" data-align="bottom" title="Rata Bawah Halaman"><i data-lucide="align-vertical-justify-end"></i></button>
+                </div>
+              </div>
+
+              <!-- Numeric Position & Size -->
+              <div class="inspector-section">
+                <h4>Posisi &amp; Ukuran (pt)</h4>
+                <div class="coords-grid">
+                  <label class="coord-field"><span>X</span><input type="number" id="propX" step="1" /></label>
+                  <label class="coord-field"><span>Y</span><input type="number" id="propY" step="1" /></label>
+                  <label class="coord-field"><span>W</span><input type="number" id="propW" step="1" min="8" /></label>
+                  <label class="coord-field"><span>H</span><input type="number" id="propH" step="1" min="8" /></label>
+                </div>
+              </div>
+
+              <!-- Text Properties (only for text / editedText) -->
+              <div class="inspector-section hidden" id="propTextSection">
+                <h4>Tipografi Teks</h4>
+                <div class="form-group">
+                  <label>Font <span id="propDetectedFontHint" class="detected-font-hint"></span></label>
+                  <select id="propFontFamily">
+                    <option value="Helvetica">Sans-Serif (Helvetica / Arial)</option>
+                    <option value="TimesRoman">Serif (Times New Roman)</option>
+                    <option value="Courier">Monospace (Courier / Mesin Tik)</option>
+                  </select>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>Ukuran (pt)</label>
+                    <input type="number" id="propFontSize" min="5" max="120" step="0.5" value="14" />
+                  </div>
+                  <div class="form-group">
+                    <label>Warna Teks</label>
+                    <input type="color" id="propTextColor" value="#111827" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Gaya &amp; Perataan</label>
+                  <div class="btn-segmented">
+                    <button class="seg-btn" id="propBoldBtn" title="Tebal"><strong>B</strong></button>
+                    <button class="seg-btn" id="propItalicBtn" title="Miring"><em>I</em></button>
+                    <button class="seg-btn" data-text-align="left" title="Rata Kiri"><i data-lucide="align-left"></i></button>
+                    <button class="seg-btn" data-text-align="center" title="Rata Tengah"><i data-lucide="align-center"></i></button>
+                    <button class="seg-btn" data-text-align="right" title="Rata Kanan"><i data-lucide="align-right"></i></button>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>Latar Belakang</label>
+                    <div class="bg-toggle-row">
+                      <input type="checkbox" id="propHasBg" />
+                      <input type="color" id="propBgColor" value="#ffffff" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Spasi Baris</label>
+                    <input type="number" id="propLineHeight" min="1" max="2.5" step="0.1" value="1.25" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shape / Stroke / Fill Properties -->
+              <div class="inspector-section hidden" id="propStyleSection">
+                <h4>Gaya &amp; Warna</h4>
+                <div class="form-row-2">
+                  <div class="form-group" id="propStrokeWrap">
+                    <label>Warna Garis</label>
+                    <input type="color" id="propStrokeColor" value="#2563EB" />
+                  </div>
+                  <div class="form-group" id="propFillWrap">
+                    <label>Warna Isi</label>
+                    <div class="bg-toggle-row">
+                      <input type="checkbox" id="propHasFill" />
+                      <input type="color" id="propFillColor" value="#ffffff" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group" id="propStrokeWidthWrap">
+                  <label>Ketebalan (<span id="propStrokeWidthVal">2</span> px)</label>
+                  <input type="range" id="propStrokeWidth" min="1" max="16" value="2" />
+                </div>
+                <div class="form-group">
+                  <label>Opasitas (<span id="propOpacityVal">100</span>%)</label>
+                  <input type="range" id="propOpacity" min="10" max="100" value="100" />
+                </div>
+              </div>
+
+              <!-- Layer & Element Actions -->
+              <div class="inspector-section">
+                <h4>Aksi Elemen</h4>
+                <div class="btn-row">
+                  <button class="btn btn-outline btn-xs" id="propBringFrontBtn" title="Bawa ke Depan"><i data-lucide="bring-to-front"></i> Depan</button>
+                  <button class="btn btn-outline btn-xs" id="propSendBackBtn" title="Kirim ke Belakang"><i data-lucide="send-to-back"></i> Belakang</button>
+                </div>
+                <div class="btn-row mt-8">
+                  <button class="btn btn-outline btn-xs" id="propDuplicateBtn"><i data-lucide="copy"></i> Duplikat</button>
+                  <button class="btn btn-danger-outline btn-xs" id="propDeleteBtn"><i data-lucide="trash-2"></i> Hapus</button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CONVERT PDF ==================== -->
+    <section id="tab-convert" class="tab-panel">
+      <div class="tool-page-container">
+        <div class="section-header">
+          <div>
+            <h1>Convert PDF Multi-Format</h1>
+            <p>Konversi dokumen PDF ke Gambar, Word (.docx), atau sebaliknya, serta gabung &amp; pisah PDF secara instan dan aman.</p>
+          </div>
+        </div>
+
+        <!-- Sub-mode selector cards -->
+        <div class="subtool-tabs" id="convertSubTabs">
+          <button class="subtool-tab active" data-sub="pdf-to-img">
+            <i data-lucide="image"></i>
+            <span>PDF → Gambar</span>
+          </button>
+          <button class="subtool-tab" data-sub="img-to-pdf">
+            <i data-lucide="file-image"></i>
+            <span>Gambar → PDF</span>
+          </button>
+          <button class="subtool-tab" data-sub="pdf-to-word">
+            <i data-lucide="file-text"></i>
+            <span>PDF → Word (.docx)</span>
+          </button>
+          <button class="subtool-tab" data-sub="doc-to-pdf">
+            <i data-lucide="file-output"></i>
+            <span>Word / Teks → PDF</span>
+          </button>
+          <button class="subtool-tab" data-sub="merge-split">
+            <i data-lucide="combine"></i>
+            <span>Gabung &amp; Pisah PDF</span>
+          </button>
+        </div>
+
+        <!-- SUB 1: PDF -> Images -->
+        <div class="subtool-panel active" id="conv-pdf-to-img">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Pilih File PDF</h3>
+              <div class="dropzone compact" id="p2iDropzone">
+                <input type="file" id="p2iFileInput" accept="application/pdf" hidden />
+                <i data-lucide="file-up" class="dz-sm-icon"></i>
+                <p><strong>Klik atau tarik file PDF</strong> ke sini</p>
+                <span class="dz-meta" id="p2iFileMeta">Belum ada file dipilih</span>
+              </div>
+              <div class="mt-12">
+                <button class="btn btn-secondary btn-sm" id="p2iSampleBtn"><i data-lucide="sparkles"></i> Pakai PDF Contoh</button>
+              </div>
+
+              <div class="divider"></div>
+              <h3>2. Pengaturan Konversi</h3>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Format Gambar</label>
+                  <select id="p2iFormat">
+                    <option value="image/png">PNG (Kualitas Tajam)</option>
+                    <option value="image/jpeg">JPG (Ukuran Ringan)</option>
+                    <option value="image/webp">WEBP (Modern &amp; Kecil)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Resolusi (DPI)</label>
+                  <select id="p2iScale">
+                    <option value="1">Standar (72 DPI)</option>
+                    <option value="2" selected>HD Tajam (144 DPI)</option>
+                    <option value="3">Ultra Cetak (216 DPI)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Rentang Halaman (kosongkan = semua, contoh: 1-3, 5)</label>
+                <input type="text" id="p2iRange" placeholder="Semua halaman" />
+              </div>
+              <button class="btn btn-primary btn-full" id="p2iRunBtn" disabled>
+                <i data-lucide="play"></i>
+                <span>Konversi ke Gambar</span>
+              </button>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h3>Hasil Gambar</h3>
+                <button class="btn btn-primary btn-sm hidden" id="p2iDownloadZipBtn">
+                  <i data-lucide="archive"></i>
+                  <span>Unduh Semua (.ZIP)</span>
+                </button>
+              </div>
+              <div class="preview-gallery" id="p2iGallery">
+                <div class="placeholder-empty">
+                  <i data-lucide="images"></i>
+                  <p>Hasil gambar tiap halaman PDF akan tampil di sini</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB 2: Images -> PDF -->
+        <div class="subtool-panel" id="conv-img-to-pdf">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Pilih Beberapa Gambar</h3>
+              <div class="dropzone compact" id="i2pDropzone">
+                <input type="file" id="i2pFileInput" accept="image/png,image/jpeg,image/webp" multiple hidden />
+                <i data-lucide="images" class="dz-sm-icon"></i>
+                <p><strong>Klik atau tarik gambar (PNG/JPG/WEBP)</strong></p>
+                <span class="dz-meta">Bisa pilih banyak gambar sekaligus</span>
+              </div>
+
+              <div class="divider"></div>
+              <h3>2. Tata Letak Halaman PDF</h3>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Ukuran Kertas</label>
+                  <select id="i2pPageSize">
+                    <option value="A4" selected>A4 (210 × 297 mm)</option>
+                    <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                    <option value="Letter">Letter (216 × 279 mm)</option>
+                    <option value="fit">Sesuai Ukuran Gambar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Orientasi</label>
+                  <select id="i2pOrientation">
+                    <option value="auto" selected>Otomatis per Gambar</option>
+                    <option value="portrait">Portrait (Tegak)</option>
+                    <option value="landscape">Landscape (Mendatar)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Margin Halaman</label>
+                <select id="i2pMargin">
+                  <option value="0">Tanpa Margin (0 mm)</option>
+                  <option value="20" selected>Margin Rapi (7 mm)</option>
+                  <option value="42">Margin Lebar (15 mm)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-full" id="i2pRunBtn" disabled>
+                <i data-lucide="file-down"></i>
+                <span>Buat &amp; Unduh PDF</span>
+              </button>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h3>Urutan Gambar (<span id="i2pCount">0</span>)</h3>
+                <button class="btn btn-outline btn-xs hidden" id="i2pClearBtn">Bersihkan</button>
+              </div>
+              <div class="sortable-img-list" id="i2pList">
+                <div class="placeholder-empty">
+                  <i data-lucide="layout-grid"></i>
+                  <p>Unggah gambar untuk mengatur urutan sebelum digabung menjadi PDF</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB 3: PDF -> Word (.docx) & TXT -->
+        <div class="subtool-panel" id="conv-pdf-to-word">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Pilih File PDF</h3>
+              <div class="dropzone compact" id="p2wDropzone">
+                <input type="file" id="p2wFileInput" accept="application/pdf" hidden />
+                <i data-lucide="file-text" class="dz-sm-icon"></i>
+                <p><strong>Klik atau tarik file PDF</strong></p>
+                <span class="dz-meta" id="p2wFileMeta">Mengekstrak paragraf &amp; struktur teks rapi</span>
+              </div>
+              <div class="mt-12">
+                <button class="btn btn-secondary btn-sm" id="p2wSampleBtn"><i data-lucide="sparkles"></i> Pakai PDF Contoh</button>
+              </div>
+              <div class="divider"></div>
+              <div class="form-group">
+                <label>Opsi Ekstraksi</label>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="p2wPageBreaks" checked />
+                  <span>Pertahankan pemisah halaman (Page Break)</span>
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary flex-1" id="p2wDownloadDocxBtn" disabled>
+                  <i data-lucide="file-down"></i>
+                  <span>Unduh Word (.docx)</span>
+                </button>
+                <button class="btn btn-secondary" id="p2wDownloadTxtBtn" disabled>
+                  <i data-lucide="file-code"></i>
+                  <span>Unduh .TXT</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h3>Pratinjau Teks Terdeteksi</h3>
+                <span class="badge-muted" id="p2wStats">0 halaman</span>
+              </div>
+              <div class="doc-text-preview" id="p2wPreview">
+                <div class="placeholder-empty">
+                  <i data-lucide="align-left"></i>
+                  <p>Pratinjau teks dari PDF akan tampil rapi di sini sebelum diekspor ke Word (.docx)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB 4: Word (.docx) / Text -> PDF -->
+        <div class="subtool-panel" id="conv-doc-to-pdf">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Unggah Word (.docx / .txt) atau Tulis Langsung</h3>
+              <div class="dropzone compact" id="d2pDropzone">
+                <input type="file" id="d2pFileInput" accept=".docx,.txt,.md" hidden />
+                <i data-lucide="file-up" class="dz-sm-icon"></i>
+                <p><strong>Tarik file .DOCX atau .TXT</strong></p>
+                <span class="dz-meta" id="d2pFileMeta">Atau ketik / tempel teks di kotak editor kanan</span>
+              </div>
+
+              <div class="divider"></div>
+              <h3>2. Format Dokumen PDF</h3>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Ukuran Kertas</label>
+                  <select id="d2pPageSize">
+                    <option value="A4" selected>A4</option>
+                    <option value="F4">F4 / Folio</option>
+                    <option value="Letter">Letter</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Ukuran Font</label>
+                  <select id="d2pFontSize">
+                    <option value="10">10 pt</option>
+                    <option value="11" selected>11 pt (Standar)</option>
+                    <option value="12">12 pt</option>
+                    <option value="14">14 pt</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Judul Dokumen (Opsional)</label>
+                <input type="text" id="d2pTitle" placeholder="Contoh: Laporan Bulanan" />
+              </div>
+              <button class="btn btn-primary btn-full" id="d2pRunBtn">
+                <i data-lucide="file-down"></i>
+                <span>Konversi &amp; Unduh PDF</span>
+              </button>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h3>Isi Dokumen (Bisa Diedit Sebelum Export)</h3>
+              </div>
+              <textarea id="d2pTextArea" class="doc-editor-textarea" placeholder="Unggah file .docx / .txt atau ketik isi dokumen Anda di sini..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB 5: Merge & Split PDF -->
+        <div class="subtool-panel" id="conv-merge-split">
+          <div class="card-grid-2">
+            <!-- Merge -->
+            <div class="panel-card">
+              <h3>Gabung Beberapa PDF (Merge)</h3>
+              <p class="card-desc">Satukan banyak file PDF menjadi satu dokumen utuh sesuai urutan.</p>
+              <div class="dropzone compact" id="mergeDropzone">
+                <input type="file" id="mergeFileInput" accept="application/pdf" multiple hidden />
+                <i data-lucide="files" class="dz-sm-icon"></i>
+                <p><strong>Pilih 2 atau lebih file PDF</strong></p>
+              </div>
+              <div class="file-queue-list" id="mergeFileList"></div>
+              <button class="btn btn-primary btn-full mt-12" id="mergeRunBtn" disabled>
+                <i data-lucide="combine"></i>
+                <span>Gabungkan &amp; Unduh PDF</span>
+              </button>
+            </div>
+
+            <!-- Split -->
+            <div class="panel-card">
+              <h3>Pisah / Ekstrak Halaman PDF (Split)</h3>
+              <p class="card-desc">Ambil halaman tertentu dari sebuah PDF menjadi file baru.</p>
+              <div class="dropzone compact" id="splitDropzone">
+                <input type="file" id="splitFileInput" accept="application/pdf" hidden />
+                <i data-lucide="scissors" class="dz-sm-icon"></i>
+                <p><strong>Pilih 1 file PDF</strong></p>
+                <span class="dz-meta" id="splitFileMeta">Belum ada file dipilih</span>
+              </div>
+              <div class="form-group mt-12">
+                <label>Halaman yang Diambil (contoh: 1-2, 4)</label>
+                <input type="text" id="splitRangeInput" placeholder="Contoh: 1-3" />
+              </div>
+              <button class="btn btn-primary btn-full" id="splitRunBtn" disabled>
+                <i data-lucide="scissors"></i>
+                <span>Ekstrak &amp; Unduh PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RESIZE PDF ==================== -->
+    <section id="tab-resize" class="tab-panel">
+      <div class="tool-page-container">
+        <div class="section-header">
+          <div>
+            <h1>Resize &amp; Kompres PDF</h1>
+            <p>Ubah ukuran kertas halaman (A4, F4, Letter, Kustom) dengan perataan rapi, atau perkecil ukuran file PDF (KB/MB) tanpa merusak keterbacaan.</p>
+          </div>
+        </div>
+
+        <div class="subtool-tabs" id="resizeSubTabs">
+          <button class="subtool-tab active" data-rsub="paper">
+            <i data-lucide="maximize"></i>
+            <span>Ubah Ukuran Kertas / Halaman</span>
+          </button>
+          <button class="subtool-tab" data-rsub="compress">
+            <i data-lucide="minimize-2"></i>
+            <span>Kompres Ukuran File (KB/MB)</span>
+          </button>
+        </div>
+
+        <!-- RESIZE SUB 1: Page Paper Size -->
+        <div class="subtool-panel active" id="resize-paper">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Unggah File PDF</h3>
+              <div class="dropzone compact" id="rsPaperDropzone">
+                <input type="file" id="rsPaperFileInput" accept="application/pdf" hidden />
+                <i data-lucide="file-up" class="dz-sm-icon"></i>
+                <p><strong>Klik atau tarik file PDF</strong></p>
+                <span class="dz-meta" id="rsPaperFileMeta">Belum ada file dipilih</span>
+              </div>
+              <div class="mt-12">
+                <button class="btn btn-secondary btn-sm" id="rsPaperSampleBtn"><i data-lucide="sparkles"></i> Pakai PDF Contoh</button>
+              </div>
+
+              <div class="divider"></div>
+              <h3>2. Ukuran Kertas Tujuan</h3>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Standar Kertas</label>
+                  <select id="rsTargetPreset">
+                    <option value="A4" selected>A4 (210 × 297 mm)</option>
+                    <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                    <option value="A3">A3 (297 × 420 mm)</option>
+                    <option value="A5">A5 (148 × 210 mm)</option>
+                    <option value="Letter">Letter (216 × 279 mm)</option>
+                    <option value="Legal">Legal (216 × 356 mm)</option>
+                    <option value="B5">B5 (176 × 250 mm)</option>
+                    <option value="custom">Kustom (Atur Sendiri)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Orientasi</label>
+                  <select id="rsOrientation">
+                    <option value="keep" selected>Ikuti Asli</option>
+                    <option value="portrait">Portrait (Tegak)</option>
+                    <option value="landscape">Landscape (Mendatar)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-3 hidden" id="rsCustomDimsRow">
+                <div class="form-group">
+                  <label>Lebar</label>
+                  <input type="number" id="rsCustomW" value="210" min="20" />
+                </div>
+                <div class="form-group">
+                  <label>Tinggi</label>
+                  <input type="number" id="rsCustomH" value="297" min="20" />
+                </div>
+                <div class="form-group">
+                  <label>Satuan</label>
+                  <select id="rsCustomUnit">
+                    <option value="mm" selected>mm</option>
+                    <option value="cm">cm</option>
+                    <option value="in">inch</option>
+                    <option value="pt">pt</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Mode Skala Konten</label>
+                  <select id="rsScaleMode">
+                    <option value="fit" selected>Pas &amp; Rapi (Fit, Tanpa Terpotong)</option>
+                    <option value="fill">Penuhi Halaman (Fill)</option>
+                    <option value="center">Ukuran Asli di Tengah</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Margin Tambahan (mm)</label>
+                  <input type="number" id="rsMarginMm" value="0" min="0" max="50" />
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full" id="rsPaperRunBtn" disabled>
+                <i data-lucide="scaling"></i>
+                <span>Ubah Ukuran &amp; Unduh PDF</span>
+              </button>
+            </div>
+
+            <div class="panel-card">
+              <h3>Pratinjau Perbandingan Ukuran</h3>
+              <div class="resize-visual-box">
+                <div class="paper-compare-stage">
+                  <div class="paper-diagram" id="rsOrigPaperBox">
+                    <span class="paper-tag">Asli</span>
+                    <strong id="rsOrigDimLabel">-</strong>
+                  </div>
+                  <div class="compare-arrow">
+                    <i data-lucide="arrow-right"></i>
+                  </div>
+                  <div class="paper-diagram target" id="rsTargetPaperBox">
+                    <span class="paper-tag">Baru</span>
+                    <strong id="rsTargetDimLabel">210 × 297 mm</strong>
+                  </div>
+                </div>
+                <div class="paper-preview-thumb-wrap hidden" id="rsPreviewThumbWrap">
+                  <canvas id="rsPreviewCanvas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESIZE SUB 2: Compress File Size -->
+        <div class="subtool-panel" id="resize-compress">
+          <div class="card-grid-2">
+            <div class="panel-card">
+              <h3>1. Unggah File PDF</h3>
+              <div class="dropzone compact" id="rsCompDropzone">
+                <input type="file" id="rsCompFileInput" accept="application/pdf" hidden />
+                <i data-lucide="file-up" class="dz-sm-icon"></i>
+                <p><strong>Klik atau tarik file PDF yang ingin diperkecil</strong></p>
+                <span class="dz-meta" id="rsCompFileMeta">Belum ada file dipilih</span>
+              </div>
+              <div class="mt-12">
+                <button class="btn btn-secondary btn-sm" id="rsCompSampleBtn"><i data-lucide="sparkles"></i> Pakai PDF Contoh</button>
+              </div>
+
+              <div class="divider"></div>
+              <h3>2. Tingkat Kompresi</h3>
+              <div class="preset-cards" id="compPresetCards">
+                <button class="preset-card" data-preset="lossless">
+                  <strong>Optimasi Struktur</strong>
+                  <span>Tanpa ubah kualitas (Lossless)</span>
+                </button>
+                <button class="preset-card" data-preset="light">
+                  <strong>Ringan (HD)</strong>
+                  <span>150 DPI · Kualitas 82%</span>
+                </button>
+                <button class="preset-card active" data-preset="balanced">
+                  <strong>Seimbang (Rekomendasi)</strong>
+                  <span>120 DPI · Kualitas 68%</span>
+                </button>
+                <button class="preset-card" data-preset="extreme">
+                  <strong>Maksimal (Terkecil)</strong>
+                  <span>90 DPI · Kualitas 50%</span>
+                </button>
+              </div>
+
+              <div class="custom-comp-box mt-12">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>DPI Render (<span id="compDpiVal">120</span> DPI)</label>
+                    <input type="range" id="compDpiSlider" min="72" max="200" value="120" />
+                  </div>
+                  <div class="form-group">
+                    <label>Kualitas JPEG (<span id="compQualVal">68</span>%)</label>
+                    <input type="range" id="compQualSlider" min="25" max="95" value="68" />
+                  </div>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="compGrayscale" />
+                  <span>Ubah ke Hitam-Putih (Grayscale) untuk ukuran jauh lebih kecil</span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary btn-full mt-12" id="rsCompRunBtn" disabled>
+                <i data-lucide="minimize-2"></i>
+                <span>Kompres PDF Sekarang</span>
+              </button>
+            </div>
+
+            <div class="panel-card">
+              <h3>Hasil Kompresi</h3>
+              <div class="compress-result-box" id="compResultBox">
+                <div class="placeholder-empty">
+                  <i data-lucide="gauge"></i>
+                  <p>Statistik penghematan ukuran file (KB/MB) akan tampil di sini setelah proses selesai</p>
+                </div>
+              </div>
+              <div class="compress-progress hidden" id="compProgressWrap">
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="compProgressBar"></div>
+                </div>
+                <span id="compProgressText">Memproses halaman...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SIGNATURE MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="signatureModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Buat Tanda Tangan</h3>
+        <button class="icon-btn-sm" id="closeSignModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-tabs" id="signModalTabs">
+        <button class="modal-tab active" data-stab="draw">Gambar Tangan</button>
+        <button class="modal-tab" data-stab="type">Ketik Nama</button>
+        <button class="modal-tab" data-stab="upload">Unggah Gambar</button>
+      </div>
+
+      <!-- Draw tab -->
+      <div class="sign-tab-body active" id="signTabDraw">
+        <div class="sign-controls">
+          <div class="color-swatches">
+            <button class="swatch active" data-scolor="#0F172A" style="background:#0F172A"></button>
+            <button class="swatch" data-scolor="#1D4ED8" style="background:#1D4ED8"></button>
+            <button class="swatch" data-scolor="#B91C1C" style="background:#B91C1C"></button>
+          </div>
+          <button class="btn btn-outline btn-xs" id="clearSignCanvasBtn">Bersihkan</button>
+        </div>
+        <canvas id="signatureCanvas" width="460" height="180"></canvas>
+      </div>
+
+      <!-- Type tab -->
+      <div class="sign-tab-body hidden" id="signTabType">
+        <div class="form-group">
+          <label>Ketik Nama Anda</label>
+          <input type="text" id="signTypeInput" placeholder="Contoh: Faisal Ahmad" />
+        </div>
+        <div class="sign-font-preview" id="signTypePreview">Faisal Ahmad</div>
+      </div>
+
+      <!-- Upload tab -->
+      <div class="sign-tab-body hidden" id="signTabUpload">
+        <div class="dropzone compact" id="signUploadZone">
+          <input type="file" id="signUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <i data-lucide="upload" class="dz-sm-icon"></i>
+          <p>Pilih gambar tanda tangan (PNG transparan disarankan)</p>
+        </div>
+        <img id="signUploadPreview" class="sign-upload-preview hidden" alt="Pratinjau TTD" />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelSignModal">Batal</button>
+        <button class="btn btn-primary" id="applySignBtn">Sisipkan ke PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Loading Overlay -->
+  <div class="loading-overlay hidden" id="globalLoading">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p id="globalLoadingText">Memproses PDF...</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Libraries (UMD classic builds — works cleanly via localhost and file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/utils.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/converter.js"></script>
+  <script src="js/resizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
